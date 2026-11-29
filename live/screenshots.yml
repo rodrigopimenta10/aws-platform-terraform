@@ -182,3 +182,15 @@ m3:
       - search: "platform-live-"
       - wait_for: "platform-live-karpenter"
     proves: "Customer-managed policies platform-live-lb-controller and platform-live-karpenter exist next to the boundary policy"
+m5:
+  - name: sqs-queues
+    url: "https://{region}.console.aws.amazon.com/sqs/v3/home?region={region}#/queues"
+    steps:
+      - search: "platform-live-orders"
+      - wait_for: "platform-live-orders-dlq"
+    proves: "Two standard queues: platform-live-orders and platform-live-orders-dlq, both with encryption enabled"
+  - name: dlq-alarm
+    url: "https://{region}.console.aws.amazon.com/cloudwatch/home?region={region}#alarmsV2:?search={dlq_alarm_name}"
+    steps:
+      - wait_for: "platform-live-orders-dlq-depth"
+    proves: "Alarm platform-live-orders-dlq-depth on the DLQ's ApproximateNumberOfMessagesVisible, threshold 1 or more"
