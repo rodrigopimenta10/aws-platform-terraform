@@ -98,22 +98,22 @@ run "alarm_watches_the_dlq_depth" {
   }
 
   assert {
-    condition     = aws_cloudwatch_metric_alarm.dlq_depth.metric_name == "ApproximateNumberOfMessagesVisible" && aws_cloudwatch_metric_alarm.dlq_depth.namespace == "AWS/SQS"
+    condition     = aws_cloudwatch_metric_alarm.dlq_depth[0].metric_name == "ApproximateNumberOfMessagesVisible" && aws_cloudwatch_metric_alarm.dlq_depth[0].namespace == "AWS/SQS"
     error_message = "The alarm must watch the visible-message count in the SQS namespace."
   }
 
   assert {
-    condition     = aws_cloudwatch_metric_alarm.dlq_depth.threshold == 3 && aws_cloudwatch_metric_alarm.dlq_depth.comparison_operator == "GreaterThanOrEqualToThreshold"
+    condition     = aws_cloudwatch_metric_alarm.dlq_depth[0].threshold == 3 && aws_cloudwatch_metric_alarm.dlq_depth[0].comparison_operator == "GreaterThanOrEqualToThreshold"
     error_message = "The threshold variable should reach the alarm."
   }
 
   assert {
-    condition     = aws_cloudwatch_metric_alarm.dlq_depth.treat_missing_data == "notBreaching" && aws_cloudwatch_metric_alarm.dlq_depth.alarm_name == "platform-dev-orders-dlq-depth"
+    condition     = aws_cloudwatch_metric_alarm.dlq_depth[0].treat_missing_data == "notBreaching" && aws_cloudwatch_metric_alarm.dlq_depth[0].alarm_name == "platform-dev-orders-dlq-depth"
     error_message = "Missing data must not count as a failure; the alarm is named after the DLQ."
   }
 
   assert {
-    condition     = length(aws_cloudwatch_metric_alarm.dlq_depth.alarm_actions) == 1
+    condition     = length(aws_cloudwatch_metric_alarm.dlq_depth[0].alarm_actions) == 1
     error_message = "alarm_actions should be passed through."
   }
 }

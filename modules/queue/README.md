@@ -33,6 +33,7 @@ and `<project>-<environment>-orders-dlq`.
 | `dlq_alarm_threshold` | `number` | `1` | Visible DLQ messages that trigger the alarm. |
 | `alarm_actions` | `list(string)` | `[]` | ARNs (for example an SNS topic) notified on ALARM. |
 | `ok_actions` | `list(string)` | `[]` | ARNs notified when the alarm clears. |
+| `create_dlq_alarm` | `bool` | `true` | Create the DLQ alarm. Leave it `true`; the switch exists only because Moto cannot create the alarm. |
 | `restrict_dlq_redrive` | `bool` | `true` | Attach the redrive allow policy. Leave it `true`; the switch exists only for Moto. |
 
 ## Outputs

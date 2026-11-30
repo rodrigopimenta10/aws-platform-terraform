@@ -110,3 +110,9 @@ variable "restrict_dlq_redrive" {
   type        = bool
   default     = true
 }
+
+variable "create_dlq_alarm" {
+  description = "Create the CloudWatch alarm on the dead-letter queue's depth. Leave it true. It exists as a switch only because Moto 5.2.5, the local emulator the integration tests use, cannot answer the AWS provider's PutMetricAlarm call; the unit tests cover the alarm."
+  type        = bool
+  default     = true
+}

@@ -44,6 +44,7 @@ run "queues_alarm_and_redrive_exist" {
     kms_key_arn                = run.key.key_arn
     max_receive_count          = 3
     restrict_dlq_redrive       = false # Moto cannot apply a redrive allow policy; the unit tests cover it
+    create_dlq_alarm           = false # Moto 5.2.5 cannot answer the provider's PutMetricAlarm; the unit tests cover it
     visibility_timeout_seconds = 60
   }
 
@@ -68,7 +69,7 @@ run "queues_alarm_and_redrive_exist" {
   }
 
   assert {
-    condition     = output.dlq_alarm_name == "platform-dev-orders-dlq-depth" && aws_cloudwatch_metric_alarm.dlq_depth.dimensions["QueueName"] == "platform-dev-orders-dlq"
-    error_message = "The alarm should exist and watch the DLQ by name."
+    condition     = output.dlq_alarm_name == null
+    error_message = "With create_dlq_alarm = false the alarm outputs should be null."
   }
 }

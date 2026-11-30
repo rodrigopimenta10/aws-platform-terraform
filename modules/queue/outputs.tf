@@ -29,11 +29,11 @@ output "dlq_name" {
 }
 
 output "dlq_alarm_arn" {
-  description = "ARN of the CloudWatch alarm on the dead-letter queue's depth."
-  value       = aws_cloudwatch_metric_alarm.dlq_depth.arn
+  description = "ARN of the CloudWatch alarm on the dead-letter queue's depth (null when create_dlq_alarm is false)."
+  value       = one(aws_cloudwatch_metric_alarm.dlq_depth[*].arn)
 }
 
 output "dlq_alarm_name" {
-  description = "Name of the CloudWatch alarm on the dead-letter queue's depth."
-  value       = aws_cloudwatch_metric_alarm.dlq_depth.alarm_name
+  description = "Name of the CloudWatch alarm on the dead-letter queue's depth (null when create_dlq_alarm is false)."
+  value       = one(aws_cloudwatch_metric_alarm.dlq_depth[*].alarm_name)
 }

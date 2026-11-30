@@ -108,6 +108,8 @@ resource "aws_sqs_queue_policy" "dlq" {
 # handled, so by default one message is enough to alarm. Missing data is "not breaching": SQS stops
 # reporting for a queue that has been idle for a while, which must not look like a failure.
 resource "aws_cloudwatch_metric_alarm" "dlq_depth" {
+  count = var.create_dlq_alarm ? 1 : 0
+
   alarm_name          = "${local.names["${var.name}-dlq"]}-depth"
   alarm_description   = "Messages are waiting in ${local.names["${var.name}-dlq"]}: ${local.names[var.name]} consumers failed ${var.max_receive_count} times on them. Inspect and redrive or delete."
   namespace           = "AWS/SQS"
