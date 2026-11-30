@@ -47,7 +47,7 @@ If Moto can't emulate a resource, cover it with mock-provider unit tests only an
 
 ## M5: Serverless and data
 - [x] **M5.1** (M) `modules/queue`: SQS queue with a dead-letter queue, a redrive policy, KMS and an alarm on DLQ depth.
-- [ ] **M5.2** (M) `modules/table`: DynamoDB table with on-demand billing, point-in-time recovery, TTL and KMS.
+- [x] **M5.2** (M) `modules/table`: DynamoDB table with on-demand billing, point-in-time recovery, TTL and KMS.
 - [ ] **M5.3** (L) `modules/api-lambda`: Python Lambda behind API Gateway HTTP API, packaged with `archive_file`, with least-privilege IAM, X-Ray tracing and log retention. The Lambda reads and writes the M5.2 table.
 - [ ] **M5.4** (S) S3 event notification to SQS, with an integration test that drops an object and checks the message arrives (in Moto).
 
