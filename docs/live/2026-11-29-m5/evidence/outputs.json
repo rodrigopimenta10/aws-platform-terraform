@@ -1,0 +1,52 @@
+{
+  "dlq_alarm_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "platform-live-orders-dlq-depth"
+  },
+  "dlq_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "platform-live-orders-dlq"
+  },
+  "kms_key_id": {
+    "sensitive": false,
+    "type": "string",
+    "value": "e4f26a0b-c437-480a-8e3e-786dddaaeac4"
+  },
+  "queue_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "platform-live-orders"
+  },
+  "region": {
+    "sensitive": false,
+    "type": "string",
+    "value": "us-east-1"
+  },
+  "table_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "platform-live-items"
+  },
+  "tags": {
+    "sensitive": false,
+    "type": [
+      "object",
+      {
+        "environment": "string",
+        "live-stack": "string",
+        "managed-by": "string",
+        "owner": "string",
+        "project": "string"
+      }
+    ],
+    "value": {
+      "environment": "live",
+      "live-stack": "m5",
+      "managed-by": "terraform",
+      "owner": "platform-team",
+      "project": "platform"
+    }
+  }
+}
