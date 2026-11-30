@@ -30,3 +30,8 @@ output "dlq_alarm_name" {
   description = "Name of the CloudWatch alarm on the dead-letter queue's depth."
   value       = module.queue.dlq_alarm_name
 }
+
+output "table_name" {
+  description = "Name of the DynamoDB table."
+  value       = module.table.table_name
+}

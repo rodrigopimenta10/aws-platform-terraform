@@ -194,3 +194,13 @@ m5:
     steps:
       - wait_for: "platform-live-orders-dlq-depth"
     proves: "Alarm platform-live-orders-dlq-depth on the DLQ's ApproximateNumberOfMessagesVisible, threshold 1 or more"
+  - name: dynamodb-table
+    url: "https://{region}.console.aws.amazon.com/dynamodbv2/home?region={region}#table?name={table_name}&tab=overview"
+    steps:
+      - wait_for: "platform-live-items"
+    proves: "Table platform-live-items: partition key id (String), on-demand capacity mode, deletion protection off for the drill"
+  - name: dynamodb-backups-and-ttl
+    url: "https://{region}.console.aws.amazon.com/dynamodbv2/home?region={region}#table?name={table_name}&tab=backups"
+    steps:
+      - wait_for: "Point-in-time recovery"
+    proves: "Point-in-time recovery is on for platform-live-items"
