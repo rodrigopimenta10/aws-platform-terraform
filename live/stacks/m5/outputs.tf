@@ -35,3 +35,28 @@ output "table_name" {
   description = "Name of the DynamoDB table."
   value       = module.table.table_name
 }
+
+output "function_name" {
+  description = "Name of the Lambda function behind the API."
+  value       = module.api.function_name
+}
+
+output "function_role_name" {
+  description = "Name of the function's execution role."
+  value       = module.api.role_name
+}
+
+output "api_id" {
+  description = "ID of the HTTP API."
+  value       = module.api.api_id
+}
+
+output "api_endpoint" {
+  description = "Base URL of the HTTP API. It is not secret: every request must be signed with AWS credentials."
+  value       = module.api.api_endpoint
+}
+
+output "function_log_group_name" {
+  description = "CloudWatch log group of the function."
+  value       = module.api.function_log_group_name
+}

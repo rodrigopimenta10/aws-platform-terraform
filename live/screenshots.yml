@@ -204,3 +204,23 @@ m5:
     steps:
       - wait_for: "Point-in-time recovery"
     proves: "Point-in-time recovery is on for platform-live-items"
+  - name: lambda-function
+    url: "https://{region}.console.aws.amazon.com/lambda/home?region={region}#/functions/{function_name}?tab=configure"
+    steps:
+      - wait_for: "platform-live-api"
+    proves: "Function platform-live-api: Python 3.13 on arm64, with the X-Ray active tracing setting under Monitoring and operations tools"
+  - name: lambda-role
+    url: "https://{region}.console.aws.amazon.com/iam/home?region={region}#/roles/details/{function_role_name}?section=permissions"
+    steps:
+      - wait_for: "platform-live-api"
+    proves: "Role platform-live-api has one inline policy (GetItem and PutItem on the table, key use, own logs, X-Ray) and the permissions boundary platform-live-drill-boundary"
+  - name: http-api-routes
+    url: "https://{region}.console.aws.amazon.com/apigateway/main/apis/{api_id}/routes?api={api_id}&region={region}"
+    steps:
+      - wait_for: "platform-live-api"
+    proves: "HTTP API platform-live-api with GET and PUT /items/{id}, each integrated with the Lambda function and showing AWS_IAM authorization"
+  - name: function-log-group
+    url: "https://{region}.console.aws.amazon.com/cloudwatch/home?region={region}#logsV2:log-groups$3FlogGroupNameFilter$3D{function_log_group_name}"
+    steps:
+      - wait_for: "/aws/lambda/platform-live-api"
+    proves: "Log group /aws/lambda/platform-live-api with 1 day retention and the drill KMS key ID shown"

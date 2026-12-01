@@ -14,6 +14,10 @@ mock_provider "aws" {
   }
 }
 
+variables {
+  permissions_boundary_arn = "arn:aws:iam::123456789012:policy/platform-live-drill-boundary"
+}
+
 run "queue_follows_the_drill_conventions" {
   command = plan
 
@@ -35,6 +39,30 @@ run "table_follows_the_drill_conventions" {
     condition     = output.table_name == "platform-live-items"
     error_message = "The table name should follow ADR 0002, since the screenshot searches for it."
   }
+}
+
+run "api_follows_the_drill_conventions" {
+  command = plan
+
+  assert {
+    condition     = output.function_name == "platform-live-api" && output.function_role_name == "platform-live-api" && output.function_log_group_name == "/aws/lambda/platform-live-api"
+    error_message = "Function, role and log group names should follow ADR 0002, since the screenshots search for them."
+  }
+
+  assert {
+    condition     = module.api.access_log_group_name == local.access_log_group && module.api.function_log_group_name == local.function_log_group
+    error_message = "The log group names the key policy is built from must match the ones the module creates."
+  }
+}
+
+run "rejects_a_malformed_boundary" {
+  command = plan
+
+  variables {
+    permissions_boundary_arn = "boundary"
+  }
+
+  expect_failures = [var.permissions_boundary_arn]
 }
 
 run "rejects_a_malformed_region" {
