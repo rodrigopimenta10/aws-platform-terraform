@@ -58,6 +58,14 @@ else
   zip="terraform-provider-aws_${AWS_PROVIDER_VERSION}_${OS}_${ARCH}.zip"
   [ -f "$MIRROR/$zip" ] || curl -fsSL -o "$MIRROR/$zip" \
     "https://releases.hashicorp.com/terraform-provider-aws/${AWS_PROVIDER_VERSION}/${zip}"
+  # The archive provider (hashicorp/archive) packages the Lambda source in modules/api-lambda. It is not in
+  # .tool-versions, so its version is pinned here; keep it equal to the version in the lock files.
+  ARCHIVE_PROVIDER_VERSION="2.8.1"
+  ARCHIVE_MIRROR="$TOOLS_DIR/provider-mirror/registry.terraform.io/hashicorp/archive"
+  mkdir -p "$ARCHIVE_MIRROR"
+  azip="terraform-provider-archive_${ARCHIVE_PROVIDER_VERSION}_${OS}_${ARCH}.zip"
+  [ -f "$ARCHIVE_MIRROR/$azip" ] || curl -fsSL -o "$ARCHIVE_MIRROR/$azip" \
+    "https://releases.hashicorp.com/terraform-provider-archive/${ARCHIVE_PROVIDER_VERSION}/${azip}"
   cat > "$TF_RC" <<EOF
 provider_installation {
   filesystem_mirror {
