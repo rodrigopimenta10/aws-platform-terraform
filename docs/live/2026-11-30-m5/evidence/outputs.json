@@ -1,0 +1,77 @@
+{
+  "api_endpoint": {
+    "sensitive": false,
+    "type": "string",
+    "value": "https://we3u1mguc3.execute-api.us-east-1.amazonaws.com"
+  },
+  "api_id": {
+    "sensitive": false,
+    "type": "string",
+    "value": "we3u1mguc3"
+  },
+  "dlq_alarm_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "platform-live-orders-dlq-depth"
+  },
+  "dlq_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "platform-live-orders-dlq"
+  },
+  "function_log_group_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "/aws/lambda/platform-live-api"
+  },
+  "function_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "platform-live-api"
+  },
+  "function_role_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "platform-live-api"
+  },
+  "kms_key_id": {
+    "sensitive": false,
+    "type": "string",
+    "value": "b1fbed44-421d-4b16-b844-892f7fadb0d8"
+  },
+  "queue_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "platform-live-orders"
+  },
+  "region": {
+    "sensitive": false,
+    "type": "string",
+    "value": "us-east-1"
+  },
+  "table_name": {
+    "sensitive": false,
+    "type": "string",
+    "value": "platform-live-items"
+  },
+  "tags": {
+    "sensitive": false,
+    "type": [
+      "object",
+      {
+        "environment": "string",
+        "live-stack": "string",
+        "managed-by": "string",
+        "owner": "string",
+        "project": "string"
+      }
+    ],
+    "value": {
+      "environment": "live",
+      "live-stack": "m5",
+      "managed-by": "terraform",
+      "owner": "platform-team",
+      "project": "platform"
+    }
+  }
+}
