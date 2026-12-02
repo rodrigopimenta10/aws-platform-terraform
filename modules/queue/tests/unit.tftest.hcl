@@ -181,3 +181,41 @@ run "redrive_restriction_can_be_switched_off_for_the_emulator" {
     error_message = "With restrict_dlq_redrive = false no allow policy should be created."
   }
 }
+
+run "s3_statement_only_when_buckets_are_listed" {
+  command = plan
+
+  variables {
+    s3_source_bucket_arns = ["arn:aws:s3:::platform-dev-uploads-123456789012-us-east-1"]
+  }
+
+  # The policy JSON comes from a mocked data source, so check its inputs.
+  assert {
+    condition     = length([for s in data.aws_iam_policy_document.main.statement : s if s.sid == "AllowS3EventNotifications"]) == 1
+    error_message = "Listing a bucket should add one S3 allow statement."
+  }
+
+  assert {
+    condition     = one([for s in data.aws_iam_policy_document.main.statement : s if s.sid == "AllowS3EventNotifications"]).actions == toset(["sqs:SendMessage"])
+    error_message = "S3 may only send messages, nothing else."
+  }
+}
+
+run "no_s3_statement_by_default" {
+  command = plan
+
+  assert {
+    condition     = length([for s in data.aws_iam_policy_document.main.statement : s if s.sid == "AllowS3EventNotifications"]) == 0
+    error_message = "With no buckets listed no service may send."
+  }
+}
+
+run "rejects_an_object_arn_as_source" {
+  command = plan
+
+  variables {
+    s3_source_bucket_arns = ["arn:aws:s3:::bucket-name/key"]
+  }
+
+  expect_failures = [var.s3_source_bucket_arns]
+}

@@ -116,3 +116,14 @@ variable "create_dlq_alarm" {
   type        = bool
   default     = true
 }
+
+variable "s3_source_bucket_arns" {
+  description = "ARNs of S3 buckets allowed to send event notifications to the main queue (see modules/s3-event-queue). Empty means no service may send. The KMS key must also let s3.amazonaws.com use it (kms_key service_grants), or S3 cannot write encrypted messages."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for a in var.s3_source_bucket_arns : can(regex("^arn:[a-z-]+:s3:::[a-z0-9][a-z0-9.-]{2,62}$", a))])
+    error_message = "Each s3_source_bucket_arns entry must be a bucket ARN (arn:aws:s3:::bucket-name), without a /key suffix."
+  }
+}

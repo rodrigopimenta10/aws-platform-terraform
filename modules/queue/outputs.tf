@@ -37,3 +37,8 @@ output "dlq_alarm_name" {
   description = "Name of the CloudWatch alarm on the dead-letter queue's depth (null when create_dlq_alarm is false)."
   value       = one(aws_cloudwatch_metric_alarm.dlq_depth[*].alarm_name)
 }
+
+output "queue_policy_json" {
+  description = "The access policy on the main queue (the TLS-only deny, plus the S3 allow when s3_source_bucket_arns is set), for tests and review."
+  value       = aws_sqs_queue_policy.main.policy
+}

@@ -35,6 +35,7 @@ and `<project>-<environment>-orders-dlq`.
 | `ok_actions` | `list(string)` | `[]` | ARNs notified when the alarm clears. |
 | `create_dlq_alarm` | `bool` | `true` | Create the DLQ alarm. Leave it `true`; the switch exists only because Moto cannot create the alarm. |
 | `restrict_dlq_redrive` | `bool` | `true` | Attach the redrive allow policy. Leave it `true`; the switch exists only for Moto. |
+| `s3_source_bucket_arns` | `list(string)` | `[]` | Buckets allowed to send event notifications to the main queue (see [`s3-event-queue`](../s3-event-queue/)). Adds an S3 allow limited by `aws:SourceArn` and `aws:SourceAccount`. The KMS key must also let `s3.amazonaws.com` use it. |
 
 ## Outputs
 
@@ -43,6 +44,7 @@ and `<project>-<environment>-orders-dlq`.
 | `queue_url`, `queue_arn`, `queue_name` | The main queue. |
 | `dlq_url`, `dlq_arn`, `dlq_name` | The dead-letter queue. |
 | `dlq_alarm_arn`, `dlq_alarm_name` | The CloudWatch alarm on DLQ depth. |
+| `queue_policy_json` | The main queue's access policy, for tests and review. |
 
 ## Example
 

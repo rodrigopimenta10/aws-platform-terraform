@@ -94,9 +94,46 @@ data "aws_iam_policy_document" "tls_only" {
   }
 }
 
+data "aws_caller_identity" "current" {}
+
+# Optional: let S3 buckets publish event notifications to the main queue. S3 is an AWS service, not an IAM user, so
+# the queue's own policy has to name it. Two conditions stop the "confused deputy" problem (another account's
+# bucket tricking S3 into writing to this queue): aws:SourceArn pins the bucket and aws:SourceAccount pins its owner.
+data "aws_iam_policy_document" "main" {
+  source_policy_documents = [data.aws_iam_policy_document.tls_only["main"].json]
+
+  dynamic "statement" {
+    for_each = length(var.s3_source_bucket_arns) > 0 ? [1] : []
+
+    content {
+      sid       = "AllowS3EventNotifications"
+      effect    = "Allow"
+      actions   = ["sqs:SendMessage"]
+      resources = [aws_sqs_queue.this.arn]
+
+      principals {
+        type        = "Service"
+        identifiers = ["s3.amazonaws.com"]
+      }
+
+      condition {
+        test     = "ArnEquals"
+        variable = "aws:SourceArn"
+        values   = var.s3_source_bucket_arns
+      }
+
+      condition {
+        test     = "StringEquals"
+        variable = "aws:SourceAccount"
+        values   = [data.aws_caller_identity.current.account_id]
+      }
+    }
+  }
+}
+
 resource "aws_sqs_queue_policy" "main" {
   queue_url = aws_sqs_queue.this.id
-  policy    = data.aws_iam_policy_document.tls_only["main"].json
+  policy    = data.aws_iam_policy_document.main.json
 }
 
 resource "aws_sqs_queue_policy" "dlq" {
