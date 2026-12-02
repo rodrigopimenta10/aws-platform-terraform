@@ -60,3 +60,13 @@ output "function_log_group_name" {
   description = "CloudWatch log group of the function."
   value       = module.api.function_log_group_name
 }
+
+output "uploads_bucket_name" {
+  description = "Name of the bucket that sends object-created events to the uploads queue."
+  value       = module.uploads.bucket_name
+}
+
+output "uploads_queue_name" {
+  description = "Name of the queue that receives the uploads bucket's events."
+  value       = "platform-live-uploads-events"
+}

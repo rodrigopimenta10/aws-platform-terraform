@@ -2,14 +2,15 @@
 # destroyed. Started only by .github/workflows/live-drill.yml. It grows with each M5 roadmap item;
 # M5.1 adds one SQS queue with its dead-letter queue and depth alarm, encrypted with a drill KMS key;
 # M5.2 adds one DynamoDB table with its own drill key;
-# M5.3 adds the HTTP API and the Lambda function in front of that table, with a third drill key and an IAM role.
+# M5.3 adds the HTTP API and the Lambda function in front of that table, with a third drill key and an IAM role;
+# M5.4 adds an S3 bucket that sends object-created events to its own queue, with a fourth drill key.
 #
 # Cost: SQS charges per request (the first million a month are free) and the drill sends none. A CloudWatch
 # alarm is about $0.10 a month prorated by the hour. The KMS key bills about $1 a month prorated by the hour
 # (a fraction of a cent for a drill) and is scheduled for deletion after 7 days. The DynamoDB table is on-demand:
 # it bills per request and per GB stored, and the drill sends no requests. Point-in-time recovery adds a
 # per-GB charge on an empty table, so nothing. Lambda and API Gateway HTTP APIs bill per request and the drill
-# sends none; the two log groups store nothing. Three keys are about $3 a month prorated. A drill costs well under a cent.
+# sends none; the two log groups store nothing. The bucket bills per GB stored and per request and the drill puts nothing in it. Four keys are about $4 a month prorated. A drill costs well under a cent.
 
 locals {
   stack = "m5"
@@ -142,4 +143,37 @@ module "api" {
   permissions_boundary     = var.permissions_boundary_arn
 
   log_retention_in_days = 1
+}
+
+module "kms_uploads" {
+  source = "../../../modules/kms"
+
+  project     = "platform"
+  environment = "live"
+  owner       = var.owner
+  purpose     = "uploads"
+  description = "Drill key: encrypts the platform-live-uploads bucket and its event queue"
+
+  # S3 encrypts every notification message it sends with the queue's key.
+  service_grants = {
+    S3 = { service = "s3.amazonaws.com" }
+  }
+
+  deletion_window_in_days = 7
+}
+
+# A bucket that sends a message to platform-live-uploads-events for every object created under incoming/.
+# force_destroy lets the drill remove the bucket; nothing is uploaded.
+module "uploads" {
+  source = "../../../modules/s3-event-queue"
+
+  project       = "platform"
+  environment   = "live"
+  owner         = var.owner
+  name          = "uploads"
+  kms_key_arn   = module.kms_uploads.key_arn
+  filter_prefix = "incoming/"
+
+  force_destroy     = true
+  max_receive_count = 3
 }

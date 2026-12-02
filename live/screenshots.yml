@@ -224,3 +224,14 @@ m5:
     steps:
       - wait_for: "/aws/lambda/platform-live-api"
     proves: "Log group /aws/lambda/platform-live-api with 1 day retention and the drill KMS key ID shown"
+  - name: uploads-event-notification
+    url: "https://s3.console.aws.amazon.com/s3/buckets/{uploads_bucket_name}?region={region}&tab=properties"
+    steps:
+      - wait_for: "Event notifications"
+    proves: "Bucket platform-live-uploads-<account>-<region> has one event notification: object-created events under incoming/ go to the platform-live-uploads-events SQS queue"
+  - name: uploads-queue
+    url: "https://{region}.console.aws.amazon.com/sqs/v3/home?region={region}#/queues"
+    steps:
+      - search: "platform-live-uploads"
+      - wait_for: "platform-live-uploads-events-dlq"
+    proves: "Queue platform-live-uploads-events and its dead-letter queue, both encrypted with the drill key"
