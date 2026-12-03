@@ -235,3 +235,20 @@ m5:
       - search: "platform-live-uploads"
       - wait_for: "platform-live-uploads-events-dlq"
     proves: "Queue platform-live-uploads-events and its dead-letter queue, both encrypted with the drill key"
+m6:
+  - name: dashboard
+    url: "https://{region}.console.aws.amazon.com/cloudwatch/home?region={region}#dashboards/dashboard/{dashboard_name}"
+    steps:
+      - wait_for: "Messages waiting"
+    proves: "Dashboard platform-live-platform with a Queue row: messages waiting (queue and DLQ) and the age of the oldest message"
+  - name: alarms
+    url: "https://{region}.console.aws.amazon.com/cloudwatch/home?region={region}#alarmsV2:?search=platform-live-"
+    steps:
+      - wait_for: "platform-live-platform-queue-age"
+    proves: "Alarms platform-live-platform-queue-age and platform-live-orders-dlq-depth, each with the alerts topic as its action"
+  - name: alerts-topic
+    url: "https://{region}.console.aws.amazon.com/sns/v3/home?region={region}#/topics"
+    steps:
+      - search: "platform-live-platform-alerts"
+      - wait_for: "platform-live-platform-alerts"
+    proves: "SNS topic platform-live-platform-alerts, a standard topic, encrypted with the drill key"
