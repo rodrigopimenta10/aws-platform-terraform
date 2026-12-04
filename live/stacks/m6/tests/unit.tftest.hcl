@@ -48,3 +48,17 @@ run "dashboard_watches_the_queue_and_its_dlq" {
     error_message = "One watched workload gives a title and two charts."
   }
 }
+
+run "budget_is_named_for_the_drill_role_and_alerts_the_topic" {
+  command = plan
+
+  assert {
+    condition     = output.budget_name == "platform-live-monthly" && output.budget_topic_name == "platform-live-budget-alerts"
+    error_message = "The drill role may only change budgets named platform-live-*, and the screenshot searches for these names."
+  }
+
+  assert {
+    condition     = toset([for n in module.budget.notifications : n.threshold]) == toset([80, 100]) && alltrue([for n in module.budget.notifications : n.type == "FORECASTED"])
+    error_message = "The budget alerts on the forecast at 80 and 100 percent."
+  }
+}

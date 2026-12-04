@@ -53,9 +53,10 @@ module "kms_alerts" {
   purpose     = "alerts"
   description = "Drill key: encrypts the platform-live-platform-alerts SNS topic"
 
-  # CloudWatch alarms publish to an encrypted topic, so the alarm service needs the key.
+  # CloudWatch alarms and AWS Budgets publish to an encrypted topic, so those services need the key.
   service_grants = {
     CloudWatch = { service = "cloudwatch.amazonaws.com" }
+    Budgets    = { service = "budgets.amazonaws.com" }
   }
 
   deletion_window_in_days = 7
@@ -88,4 +89,44 @@ module "queue" {
 
   max_receive_count = 3
   alarm_actions     = [module.observability.topic_arn]
+}
+
+data "aws_caller_identity" "current" {}
+
+# A second, plain topic for the budget: modules/observability's topic only accepts CloudWatch alarms, and a budget
+# alert must come from the Budgets service. Same drill key (it now lets Budgets use it); nothing subscribes.
+resource "aws_sns_topic" "budget" {
+  name              = "${module.labels.prefix}-budget-alerts"
+  kms_master_key_id = module.kms_alerts.key_arn
+}
+
+resource "aws_sns_topic_policy" "budget" {
+  arn = aws_sns_topic.budget.arn
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid       = "AllowBudgetsToPublish"
+      Effect    = "Allow"
+      Principal = { Service = "budgets.amazonaws.com" }
+      Action    = "SNS:Publish"
+      Resource  = aws_sns_topic.budget.arn
+      Condition = { StringEquals = { "aws:SourceAccount" = data.aws_caller_identity.current.account_id } }
+    }]
+  })
+}
+
+# M6.2: a $10 monthly budget with forecast alerts at 80% and 100%, named platform-live-monthly (the drill role may only
+# change budgets named platform-live-*).
+module "budget" {
+  source = "../../../modules/budget"
+
+  project     = "platform"
+  environment = "live"
+  owner       = var.owner
+
+  limit_amount              = 10
+  subscriber_sns_topic_arns = [aws_sns_topic.budget.arn]
+
+  depends_on = [aws_sns_topic_policy.budget]
 }

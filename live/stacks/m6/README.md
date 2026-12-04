@@ -9,7 +9,9 @@ What it creates in `us-east-1`: the queue `platform-live-orders` with its dead-l
 alias `platform-live-queue`), the topic `platform-live-platform-alerts` (encrypted with a second key, alias
 `platform-live-alerts`, which lets CloudWatch use it), the dashboard `platform-live-platform` with a Queue row, the
 alarm `platform-live-platform-queue-age` and the queue module's own alarm `platform-live-orders-dlq-depth`, now
-notifying the same topic. Nothing subscribes to the topic, so a drill never pages anyone.
+notifying the same topic. M6.2 adds the budget `platform-live-monthly` ($10 a month, forecast alerts at 80% and 100%) and
+its own topic `platform-live-budget-alerts` (the Budgets service may publish to it; it shares the alerts key). Nothing
+subscribes to either topic, so a drill never pages anyone.
 
 The module's API, Lambda and EKS parts are not created here: they need the M5 and M3 stacks' resources, and the
 module's unit tests cover them.
@@ -29,4 +31,4 @@ This stack creates no IAM roles, so it has no `permissions_boundary_arn` (the wo
 ## Outputs
 
 `region`, `tags`, `kms_key_id`, `queue_name`, `dashboard_name`, `topic_name`, `queue_age_alarm_name`,
-`dlq_alarm_name`. `live/evidence.sh` and the console screenshots read them.
+`dlq_alarm_name`, `budget_name`, `budget_topic_name`. `live/evidence.sh` and the console screenshots read them.

@@ -40,3 +40,13 @@ output "dlq_alarm_name" {
   description = "Name of the DLQ depth alarm from modules/queue, which notifies the shared topic."
   value       = module.queue.dlq_alarm_name
 }
+
+output "budget_name" {
+  description = "Name of the monthly budget."
+  value       = module.budget.budget_name
+}
+
+output "budget_topic_name" {
+  description = "Name of the SNS topic the budget alerts go to."
+  value       = aws_sns_topic.budget.name
+}

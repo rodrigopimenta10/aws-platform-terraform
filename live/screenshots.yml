@@ -252,3 +252,8 @@ m6:
       - search: "platform-live-platform-alerts"
       - wait_for: "platform-live-platform-alerts"
     proves: "SNS topic platform-live-platform-alerts, a standard topic, encrypted with the drill key"
+  - name: budget
+    url: "https://us-east-1.console.aws.amazon.com/costmanagement/home?region={region}#/budgets"
+    steps:
+      - wait_for: "platform-live-monthly"
+    proves: "Budget platform-live-monthly: $10 a month, cost type, with its forecast alerts to the budget topic"
