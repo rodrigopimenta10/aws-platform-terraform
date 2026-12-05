@@ -257,3 +257,8 @@ m6:
     steps:
       - wait_for: "platform-live-monthly"
     proves: "Budget platform-live-monthly: $10 a month, cost type, with its forecast alerts to the budget topic"
+  - name: slo-alarms
+    url: "https://{region}.console.aws.amazon.com/cloudwatch/home?region={region}#alarmsV2:?search=platform-live-api-availability"
+    steps:
+      - wait_for: "platform-live-api-availability-fast"
+    proves: "Three composite alarms platform-live-api-availability-fast, -medium and -slow plus their six window alarms, all in OK (no traffic reads as no errors)"

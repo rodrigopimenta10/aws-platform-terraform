@@ -11,7 +11,10 @@ alias `platform-live-queue`), the topic `platform-live-platform-alerts` (encrypt
 alarm `platform-live-platform-queue-age` and the queue module's own alarm `platform-live-orders-dlq-depth`, now
 notifying the same topic. M6.2 adds the budget `platform-live-monthly` ($10 a month, forecast alerts at 80% and 100%) and
 its own topic `platform-live-budget-alerts` (the Budgets service may publish to it; it shares the alerts key). Nothing
-subscribes to either topic, so a drill never pages anyone.
+subscribes to either topic, so a drill never pages anyone. M6.3 adds [`modules/slo`](../../../modules/slo/): a 99.9% availability
+SLO with the alarms `platform-live-api-availability-{fast,medium,slow}` (composite, notifying the alerts topic) and six
+`...-{tier}-{long,short}` window alarms. They watch a made-up API ID, so they sit in OK; the drill proves CloudWatch
+accepts the metric math and composite rules.
 
 The module's API, Lambda and EKS parts are not created here: they need the M5 and M3 stacks' resources, and the
 module's unit tests cover them.

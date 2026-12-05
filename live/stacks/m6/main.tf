@@ -130,3 +130,18 @@ module "budget" {
 
   depends_on = [aws_sns_topic_policy.budget]
 }
+
+# M6.3: an availability SLO (99.9% over 30 days) with three burn-rate tiers, six metric alarms and three composite
+# alarms, all notifying the shared topic. The drill has no API (that is the M5 stack), so the alarms watch a made-up
+# API ID that never publishes metrics: they sit in OK (no traffic reads as an error ratio of 0), which is enough to
+# prove CloudWatch accepts the metric math and composite rules and that the topic policy accepts the composite names.
+module "slo" {
+  source = "../../../modules/slo"
+
+  project     = "platform"
+  environment = "live"
+  owner       = var.owner
+
+  api_id        = "drillslo000"
+  alarm_actions = [module.observability.topic_arn]
+}

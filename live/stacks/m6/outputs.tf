@@ -50,3 +50,13 @@ output "budget_topic_name" {
   description = "Name of the SNS topic the budget alerts go to."
   value       = aws_sns_topic.budget.name
 }
+
+output "slo_alarm_names" {
+  description = "Names of the SLO composite alarms (fast, medium, slow)."
+  value       = module.slo.alarm_names
+}
+
+output "slo_fast_alarm_name" {
+  description = "Name of the fast-burn composite alarm, which the console screenshot searches for."
+  value       = module.slo.alarm_names[0]
+}

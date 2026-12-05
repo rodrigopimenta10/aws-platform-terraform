@@ -62,3 +62,17 @@ run "budget_is_named_for_the_drill_role_and_alerts_the_topic" {
     error_message = "The budget alerts on the forecast at 80 and 100 percent."
   }
 }
+
+run "slo_alarms_use_the_topic_and_the_drill_names" {
+  command = plan
+
+  assert {
+    condition     = output.slo_alarm_names == tolist(["platform-live-api-availability-fast", "platform-live-api-availability-medium", "platform-live-api-availability-slow"])
+    error_message = "The SLO composite alarms are named platform-live-api-availability-<tier>, which the screenshot searches for and the topic policy (platform-live-*) allows."
+  }
+
+  assert {
+    condition     = length(module.slo.window_alarm_names) == 6
+    error_message = "Three tiers make six window alarms."
+  }
+}
