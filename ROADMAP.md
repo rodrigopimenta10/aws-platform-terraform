@@ -54,7 +54,7 @@ If Moto can't emulate a resource, cover it with mock-provider unit tests only an
 ## M6: Observability and cost
 - [x] **M6.1** (M) CloudWatch dashboard as code for the API, Lambda, SQS and EKS, plus alarms with sensible thresholds and an SNS topic.
 - [x] **M6.2** (S) AWS Budgets: a monthly budget with forecast alerts at 80% and 100%.
-- [ ] **M6.3** (M) SLO example: availability SLI for the API from CloudWatch metrics, and a multi-window burn-rate alarm. Explain the math in the README.
+- [x] **M6.3** (M) SLO example: availability SLI for the API from CloudWatch metrics, and a multi-window burn-rate alarm. Explain the math in the README.
 
 ## M7: CI/CD and docs
 - [ ] **M7.1** (M) Workflow `plan.yml`: on pull requests, `terraform plan` for `envs/dev` using the M2.2 OIDC role. Disabled by default behind a repo variable, `ENABLE_AWS_PLAN`, so it never runs without a real account.
