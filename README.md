@@ -33,6 +33,20 @@ scripts/bootstrap.sh   # installs the pinned toolchain into ~/.local/aws-platfor
 scripts/check.sh       # everything CI runs
 ```
 
+### Pre-commit hooks
+`scripts/check.sh` is the full gate, but it is slow. [pre-commit](https://pre-commit.com) runs the quick
+checks on the files you are about to commit, so mistakes never become commits. The hooks are
+`end-of-file-fixer`, `trailing-whitespace`, `terraform fmt`, `tflint` and `checkov`. The Terraform ones are
+local hooks that call the versions pinned in `.tool-versions`, so they match CI.
+
+```bash
+scripts/bootstrap.sh                      # the pinned terraform, tflint and checkov
+pip install pre-commit && pre-commit install
+pre-commit run --all-files                # try it on the whole repo
+```
+
+Validate, `terraform test` and Moto stay in `scripts/check.sh`; run it before you push.
+
 ## Live drills
 Tests prove the code; a live drill proves it works in a real account. In local Claude Code:
 
