@@ -3,7 +3,7 @@
 A production-style AWS platform in Terraform: networking, identity, EKS, serverless, observability and
 CI/CD, built as reusable modules with tests.
 
-**Status:** M1, M2 and M3 done. M4.1, M4.2 and M4.3 done (`platform/`: Helm values for aws-load-balancer-controller, metrics-server and external-dns, a kind smoke test, an Argo CD app-of-apps bootstrap, and a sample Go app with Dockerfile and manifests). M4 is complete; M5.1, M5.2, M5.3 and M5.4 done (`modules/queue`: SQS queue with a dead-letter queue, KMS and a DLQ-depth alarm; `modules/table`: DynamoDB table with on-demand billing, PITR, TTL and KMS; `modules/api-lambda`: a Python Lambda behind an IAM-authorized HTTP API that reads and writes the table; `modules/s3-event-queue`: an encrypted private bucket that sends object-created events to an SQS queue). M5 is complete; M6.1 done (`modules/observability`: a CloudWatch dashboard with a row per workload, seven alarms and an encrypted SNS alerts topic); M6.2 done (`modules/budget`: a monthly AWS budget with forecast alerts at 80% and 100%); M6.3 done (`modules/slo`: a 99.9% availability SLO with three tiers of multi-window burn-rate alarms). M6 is complete; M7.2 done (`.pre-commit-config.yaml`: fmt, tflint, checkov and file-hygiene hooks); M7.1 is blocked on a workflow under `.github/` that agents may not write, so it waits for Rodrigo. See [ROADMAP.md](ROADMAP.md).
+**Status:** M1, M2 and M3 done. M4.1, M4.2 and M4.3 done (`platform/`: Helm values for aws-load-balancer-controller, metrics-server and external-dns, a kind smoke test, an Argo CD app-of-apps bootstrap, and a sample Go app with Dockerfile and manifests). M4 is complete; M5.1, M5.2, M5.3 and M5.4 done (`modules/queue`: SQS queue with a dead-letter queue, KMS and a DLQ-depth alarm; `modules/table`: DynamoDB table with on-demand billing, PITR, TTL and KMS; `modules/api-lambda`: a Python Lambda behind an IAM-authorized HTTP API that reads and writes the table; `modules/s3-event-queue`: an encrypted private bucket that sends object-created events to an SQS queue). M5 is complete; M6.1 done (`modules/observability`: a CloudWatch dashboard with a row per workload, seven alarms and an encrypted SNS alerts topic); M6.2 done (`modules/budget`: a monthly AWS budget with forecast alerts at 80% and 100%); M6.3 done (`modules/slo`: a 99.9% availability SLO with three tiers of multi-window burn-rate alarms). M6 is complete; M7.2 done (`.pre-commit-config.yaml`: fmt, tflint, checkov and file-hygiene hooks); M7.3 done (the Mermaid architecture diagram below and [`docs/deploy-it-yourself.md`](docs/deploy-it-yourself.md)); M7.1 is blocked on a workflow under `.github/` that agents may not write, so it waits for Rodrigo. See [ROADMAP.md](ROADMAP.md).
 
 ## What's in it (when the roadmap is done)
 
@@ -17,6 +17,51 @@ CI/CD, built as reusable modules with tests.
 | Serverless and data | Lambda, API Gateway, SQS with DLQ, DynamoDB | `modules/api-lambda`, `modules/queue`, `modules/table` |
 | Observability and cost | CloudWatch dashboards and alarms, SLO burn-rate alerts, Budgets | `modules/observability` |
 | CI/CD | GitHub Actions: checks on every push, `plan` via OIDC | `.github/workflows` |
+
+## Architecture
+
+```mermaid
+flowchart TB
+  subgraph found[Foundations]
+    labels[labels<br/>names and tags]
+    state[state-backend<br/>S3 and KMS]
+    kms[kms]
+  end
+  subgraph net[Network]
+    vpc[vpc<br/>3 tiers, NAT] --> ep[vpc-endpoints]
+    vpc --> fl[vpc-flow-logs]
+  end
+  subgraph idsec[Identity]
+    oidc[github-oidc] --> role[iam-role]
+    bound[iam-boundary] --> role
+  end
+  subgraph cont[Containers]
+    ecr[ecr]
+    eks[eks<br/>node group, add-ons,<br/>Pod Identity] --> plat[platform/<br/>Argo CD, ALB controller]
+  end
+  subgraph app[Serverless and data]
+    api[api-lambda<br/>HTTP API, IAM auth] --> tbl[table<br/>DynamoDB]
+    s3q[s3-event-queue] --> q[queue<br/>SQS and DLQ]
+  end
+  subgraph ops[Observability and cost]
+    obs[observability<br/>dashboard, alarms] --> topic[(SNS alerts)]
+    slo[slo<br/>burn-rate alarms] --> topic
+    bud[budget<br/>forecast alerts]
+  end
+  labels -.names and tags.-> net & cont & app & ops
+  kms -.encrypts.-> state & q & tbl & topic
+  vpc --> eks
+  role -.assumed by.-> eks
+  gha[GitHub Actions] -->|OIDC, no stored keys| oidc
+  eks --> obs
+  api --> obs
+  q --> obs
+```
+
+Solid arrows are real dependencies (one module's output feeds another); dotted arrows are conventions every
+module shares. `envs/dev` wires the network layer today; the `live/stacks/m*` drill stacks wire the others
+for the automated real-account drills. To build and destroy `envs/dev` yourself, with cost warnings, follow
+[docs/deploy-it-yourself.md](docs/deploy-it-yourself.md).
 
 ## How it's tested, without an AWS account
 Every module has `terraform test` files:
