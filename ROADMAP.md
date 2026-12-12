@@ -59,7 +59,7 @@ If Moto can't emulate a resource, cover it with mock-provider unit tests only an
 ## M7: CI/CD and docs
 - [ ] **M7.1** (M) Workflow `plan.yml`: on pull requests, `terraform plan` for `envs/dev` using the M2.2 OIDC role. Disabled by default behind a repo variable, `ENABLE_AWS_PLAN`, so it never runs without a real account.
 - [x] **M7.2** (S) Pre-commit config (fmt, tflint, checkov, end-of-file fixer), documented in the README.
-- [ ] **M7.3** (M) Architecture diagram in Mermaid in the README, plus `docs/deploy-it-yourself.md`: a free-tier-friendly walkthrough to apply, screenshot and destroy `envs/dev` in a real account, with cost warnings.
+- [x] **M7.3** (M) Architecture diagram in Mermaid in the README, plus `docs/deploy-it-yourself.md`: a free-tier-friendly walkthrough to apply, screenshot and destroy `envs/dev` in a real account, with cost warnings.
 - [ ] **M7.4** (S) Runbook: `docs/runbook.md` covering how to rotate KMS, recover state, and respond to the alarms from M6.
 
 ## Done
